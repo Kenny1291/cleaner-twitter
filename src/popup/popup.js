@@ -1,6 +1,6 @@
 import { getCSSRulesFromStorage } from "../utils/utils.js"
 
-const CSSRules = await getCSSRulesFromStorage()
+const CSSRules = await getCSSRulesFromStorage(true)
 
 export { CSSRules as default }
 

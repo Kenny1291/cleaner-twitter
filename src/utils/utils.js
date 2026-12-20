@@ -24,12 +24,15 @@ export async function chromeStorageSyncClear() {
 /**
  * Asynchronously retrieves CSS rules from the Chrome storage.
  *
- * @returns {Promise<CSSRuleObject[]>}
+ * @returns {Promise<CSSRuleObject[] | Record<CSSRuleObject["UUID"], CSSRuleObjectWithoutUUID>>}
  */
-export async function getCSSRulesFromStorage() {
+export async function getCSSRulesFromStorage(newDataStructure = false) {
     const chromeStorageSyncAll = await chromeStorageSyncGet(null)
     delete chromeStorageSyncAll.version
     delete chromeStorageSyncAll.autoUpdate
+    if (newDataStructure) {
+        return chromeStorageSyncAll
+    }
     return transformNewStorageDataStructureInCSSRuleObjectArray(chromeStorageSyncAll)
 }
 
@@ -130,11 +133,12 @@ export async function setDefaultRules() {
 }
 
 /**
- * @param {CSSRuleObject[]} defaultRules 
+ * @param {CSSRuleObject[]} CSSRuleObjectsArray 
+ * @returns {Record<CSSRuleObject["UUID"], CSSRuleObjectWithoutUUID>}
  */
-function divideRulesArrayInSeparateObjects(defaultRules) {
+export function divideRulesArrayInSeparateObjects(CSSRuleObjectsArray) {
     const rulesObjects = {};
-    for (const ruleObj of defaultRules) {
+    for (const ruleObj of CSSRuleObjectsArray) {
         const UUID = ruleObj.UUID;
         delete ruleObj.UUID;
         rulesObjects[UUID] = ruleObj;
@@ -181,12 +185,9 @@ export async function fetchDefaultCSSRulesJSON(oldRulesVersion = undefined) {
  * @param {string} CSSRuleUUID - The UUID of the CSS rule to toggle.
  */
 export function toggleStorageKey(CSSRuleUUID) {
-    chrome.storage.sync.get().then(result => {
-        const CSSRules = result.CSSRulesArrayOfObjectsWithNames
-        const CSSRule = CSSRules.find(rule => rule.UUID === CSSRuleUUID)
-        CSSRule.active = !CSSRule.active
-        chromeStorageSyncSet({ CSSRulesArrayOfObjectsWithNames: CSSRules })
-    })
+    const ruleObject = chromeStorageSyncGet(CSSRuleUUID)
+    ruleObject.active = !ruleObject.active
+    chromeStorageSyncSet({ CSSRuleUUID: ruleObject })
 }
 
 /**

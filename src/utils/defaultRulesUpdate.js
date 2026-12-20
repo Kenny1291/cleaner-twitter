@@ -72,8 +72,10 @@ import { fetchDefaultCSSRulesJSON, getCSSRulesFromStorage, getRuleName, chromeSt
             const UUIDSOfRulesToAdd = getRulesToAdd(remoteNewRules, remoteOldRules)
             const indexesOfRulesToRemove = getRulesToRemove(remoteOldRules, remoteNewRules)
             const CSSRulesArrayOfObjectsWithNames = composeNewCSSRulesArray(currentCSSRulesArray, oldRulesIndexAndNewRulesUUID, UUIDSOfRulesToAdd, indexesOfRulesToRemove, remoteNewRules)
+            const transformedStorageEntries = divideRulesArrayInSeparateObjects(CSSRulesArrayOfObjectsWithNames)
+            transformedStorageEntries.version = defaultRulesVersion
 
-            const objToSet = { CSSRulesArrayOfObjectsWithNames, version: defaultRulesVersion }
+            const objToSet = transformedStorageEntries
             if (setStorageMOCK) {
                 setStorageMOCK(objToSet)
             } else {

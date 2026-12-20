@@ -1,9 +1,8 @@
 /* global toggleModal */
 
-import { createCSSRulesArrayOfObjectsWithRuleNames, getCSSRulesFromStorage, setDefaultRules, chromeStorageSyncSet } from "../utils/utils.js"
+import { createCSSRulesArrayOfObjectsWithRuleNames, getCSSRulesFromStorage, setDefaultRules, chromeStorageSyncSet, divideRulesArrayInSeparateObjects } from "../utils/utils.js"
 import { fromCSSStringToArrayOfFormattedRules, fromArrayOfFormattedRulesToCSSFileString } from "../utils/CSSRulesParser.js"
 
-/**@type {CSSRuleObject[]} */
 const CSSRules = await getCSSRulesFromStorage()
 
 //Setup Ace code editor -->
@@ -20,7 +19,8 @@ document.getElementById('saveButton').addEventListener('click', async () => {
     const css = editor.getValue()
     const CSSRulesArray = fromCSSStringToArrayOfFormattedRules(css)
     const CSSRulesArrayOfObjectsWithNames = await createCSSRulesArrayOfObjectsWithRuleNames(CSSRulesArray, true)
-    chromeStorageSyncSet({ CSSRulesArrayOfObjectsWithNames }).then(() => window.close())
+    const rulesObject = divideRulesArrayInSeparateObjects(CSSRulesArrayOfObjectsWithNames);
+    chromeStorageSyncSet(rulesObject).then(() => window.close())
 })
 //Save button <--
 
