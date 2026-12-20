@@ -184,8 +184,8 @@ export async function fetchDefaultCSSRulesJSON(oldRulesVersion = undefined) {
  *
  * @param {string} CSSRuleUUID - The UUID of the CSS rule to toggle.
  */
-export function toggleStorageKey(CSSRuleUUID) {
-    const ruleObject = chromeStorageSyncGet(CSSRuleUUID)
+export async function toggleStorageKey(CSSRuleUUID) {
+    const ruleObject = (await chromeStorageSyncGet(CSSRuleUUID))[CSSRuleUUID]
     ruleObject.active = !ruleObject.active
     chromeStorageSyncSet({ [CSSRuleUUID]: ruleObject })
 }
