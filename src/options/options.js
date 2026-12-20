@@ -29,4 +29,4 @@ document.getElementById('resetButton').addEventListener('click', () => toggleMod
 const closeModalAnchors = document.getElementsByClassName('closeModalAnchor')
 for (const closeModelAnchor of closeModalAnchors) closeModelAnchor.addEventListener('click', () => toggleModal(event))
 document.getElementById('confirmResetButton').addEventListener('click', () => setDefaultRules().then(() => window.close()))
-//Save button <--
+//Reset button <--
