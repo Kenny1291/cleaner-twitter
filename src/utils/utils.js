@@ -168,7 +168,7 @@ export async function fetchDefaultCSSRulesJSON(oldRulesVersion = undefined) {
         return await httpGet('https://raw.githubusercontent.com/Kenny1291/cleaner-twitter/main/data/v3/defaultCSSRulesV3.json')
     }).run()
     if (oldRulesVersion) {
-        try {
+        try {//NOTE: This trycatch is intentional, to suppress errors if we already are on the latest version. (Good idea? Not really lol...)
             const oldRulesPromise = new RetryHandler(async () => {
                 return await httpGet(`https://raw.githubusercontent.com/Kenny1291/cleaner-twitter/main/data/v3/oldRules/oldRules-${oldRulesVersion}.json`)
             }).run()
