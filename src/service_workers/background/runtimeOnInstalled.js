@@ -15,8 +15,8 @@ chrome.runtime.onInstalled.addListener(async details => {
         return
     }
 
-    const rulesInStorage = await chromeStorageSyncGet('CSSRulesArrayOfObjectsWithNames')
-    const foundStoredRules = Object.keys(rulesInStorage).length > 0
+    const allStorage = await chromeStorageSyncGet(null)
+    const foundStoredRules = Object.keys(allStorage).length > 2 //Any key other than 'version' and 'autoUpdate'
     if (!foundStoredRules) setDefaultRules()
 
     //Temporary check to update client storage that does not have UUIDs. (from version v.0.4.4-alpha; 29.10.2024) -->
