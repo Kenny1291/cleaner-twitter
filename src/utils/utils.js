@@ -127,7 +127,7 @@ export async function setDefaultRules() {
     //@ts-ignore
     const defaultRulesJSON = await fetchDefaultCSSRulesJSON()
     defaultRulesJSON.defaultRules.forEach(ruleObj => processCSSRuleDefaultObject(ruleObj))
-    const rulesObjects = divideRulesArrayInSeparateObjects(defaultCSSRulesJson.defaultRules);
+    const rulesObjects = divideRulesArrayInSeparateObjects(defaultRulesJSON.defaultRules);
     rulesObjects.version = defaultRulesJSON.version;
     chromeStorageSyncSet(rulesObjects)
 }
