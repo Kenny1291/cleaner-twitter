@@ -1,5 +1,5 @@
 /**
- * @param {string} key
+ * @param {string|null} key
  * @returns {Promise<{[key: string]: any}>}
  */
 export async function chromeStorageSyncGet(key) {
@@ -27,8 +27,22 @@ export async function chromeStorageSyncClear() {
  * @returns {Promise<CSSRuleObject[]>}
  */
 export async function getCSSRulesFromStorage() {
-    const CSSRulesArrayOfObjectsWithNamesItem = await chromeStorageSyncGet('CSSRulesArrayOfObjectsWithNames')
-    return CSSRulesArrayOfObjectsWithNamesItem.CSSRulesArrayOfObjectsWithNames
+    const chromeStorageSyncAll = await chromeStorageSyncGet(null)
+    delete chromeStorageSyncAll.version
+    delete chromeStorageSyncAll.autoUpdate
+    return transformNewStorageDataStructureInCSSRuleObjectArray(chromeStorageSyncAll)
+}
+
+/**
+ * @returns {CSSRuleObject[]}
+ */
+function transformNewStorageDataStructureInCSSRuleObjectArray(newStorageDataStructure) {
+    const CSSRuleObjectArr = []
+    for (const [key, value] of Object.entries(newStorageDataStructure)) {
+        value["UUID"] = key
+        CSSRuleObjectArr.push(value)
+    }
+    return CSSRuleObjectArr
 }
 
 /**
