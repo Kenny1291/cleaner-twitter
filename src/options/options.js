@@ -19,7 +19,7 @@ document.getElementById('saveButton').addEventListener('click', async () => {
     const css = editor.getValue()
     const CSSRulesArray = fromCSSStringToArrayOfFormattedRules(css)
     const CSSRulesArrayOfObjectsWithNames = await createCSSRulesArrayOfObjectsWithRuleNames(CSSRulesArray, true)
-    const rulesObject = divideRulesArrayInSeparateObjects(CSSRulesArrayOfObjectsWithNames);
+    const rulesObject = divideRulesArrayInSeparateObjects(CSSRulesArrayOfObjectsWithNames)
     chromeStorageSyncSet(rulesObject).then(() => window.close())
 })
 //Save button <--

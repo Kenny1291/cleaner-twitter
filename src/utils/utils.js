@@ -127,23 +127,23 @@ export async function setDefaultRules() {
     //@ts-ignore
     const defaultRulesJSON = await fetchDefaultCSSRulesJSON()
     defaultRulesJSON.defaultRules.forEach(ruleObj => processCSSRuleDefaultObject(ruleObj))
-    const rulesObjects = divideRulesArrayInSeparateObjects(defaultRulesJSON.defaultRules);
-    rulesObjects.version = defaultRulesJSON.version;
+    const rulesObjects = divideRulesArrayInSeparateObjects(defaultRulesJSON.defaultRules)
+    rulesObjects.version = defaultRulesJSON.version
     chromeStorageSyncSet(rulesObjects)
 }
 
 /**
- * @param {CSSRuleObject[]} CSSRuleObjectsArray 
+ * @param {CSSRuleObject[]} CSSRuleObjectsArray
  * @returns {Record<CSSRuleObject["UUID"], CSSRuleObjectWithoutUUID>}
  */
 export function divideRulesArrayInSeparateObjects(CSSRuleObjectsArray) {
-    const rulesObjects = {};
+    const rulesObjects = {}
     for (const ruleObj of CSSRuleObjectsArray) {
-        const UUID = ruleObj.UUID;
-        delete ruleObj.UUID;
-        rulesObjects[UUID] = ruleObj;
+        const UUID = ruleObj.UUID
+        delete ruleObj.UUID
+        rulesObjects[UUID] = ruleObj
     }
-    return rulesObjects;
+    return rulesObjects
 }
 
 /**
@@ -168,7 +168,7 @@ export async function fetchDefaultCSSRulesJSON(oldRulesVersion = undefined) {
         return await httpGet('https://raw.githubusercontent.com/Kenny1291/cleaner-twitter/main/data/v3/defaultCSSRulesV3.json')
     }).run()
     if (oldRulesVersion) {
-        try {//NOTE: This trycatch is intentional, to suppress errors if we already are on the latest version. (Good idea? Not really lol...)
+        try { //NOTE: This trycatch is intentional, to suppress errors if we already are on the latest version. (Good idea? Not really lol...)
             const oldRulesPromise = new RetryHandler(async () => {
                 return await httpGet(`https://raw.githubusercontent.com/Kenny1291/cleaner-twitter/main/data/v3/oldRules/oldRules-${oldRulesVersion}.json`)
             }).run()
