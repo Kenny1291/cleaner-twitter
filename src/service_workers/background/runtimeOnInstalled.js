@@ -1,5 +1,4 @@
-import { updateDefaultCSSRules } from "../../utils/defaultRulesUpdate.js"
-import { setDefaultRules, chromeStorageSyncGet, chromeStorageSyncClear } from "../../utils/utils.js"
+import { setDefaultRules, chromeStorageSyncGet, chromeStorageSyncClear, divideRulesArrayInSeparateObjects, chromeStorageSyncSet } from "../../utils/utils.js"
 
 chrome.runtime.onInstalled.addListener(async details => {
     const openTwitterTabs = await chrome.tabs.query({ url: ['https://*.twitter.com/*', 'https://*.x.com/*'] })
@@ -15,15 +14,21 @@ chrome.runtime.onInstalled.addListener(async details => {
         return
     }
 
+    //Update storage to new structure. (from v.1.0.0; TODO: put release date) -->
+    if (details.reason === chrome.runtime.OnInstalledReason.UPDATE) {
+        const oldStorageStructure = await chromeStorageSyncGet('CSSRulesArrayOfObjectsWithNames')
+        if (oldStorageStructure) {
+            const newStorageStructure = divideRulesArrayInSeparateObjects(oldStorageStructure)
+            await chrome.storage.sync.remove('CSSRulesArrayOfObjectsWithNames')
+            await chromeStorageSyncSet(newStorageStructure)
+        }
+    }
+    // <--
+
     const allStorage = await chromeStorageSyncGet(null)
     const foundStoredRules = Object.keys(allStorage).length > 2 //Any key other than 'version' and 'autoUpdate'
     if (!foundStoredRules) setDefaultRules()
 
-    //Temporary check to update client storage that does not have UUIDs. (from version v.0.4.4-alpha; 29.10.2024) -->
-    // if (details.reason === chrome.runtime.OnInstalledReason.UPDATE) {
-    //     await updateDefaultCSSRules(true)
-    // }
-    // <--
     injectContentScriptInOpenTwitterTabs(openTwitterTabs)
 })
 
