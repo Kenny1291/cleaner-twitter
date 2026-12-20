@@ -17,7 +17,7 @@ chrome.runtime.onInstalled.addListener(async details => {
     //Update storage to new structure. (from v.1.0.0; TODO: put release date) -->
     if (details.reason === chrome.runtime.OnInstalledReason.UPDATE) {
         const oldStorageStructure = await chromeStorageSyncGet('CSSRulesArrayOfObjectsWithNames')
-        if (Object.keys(oldStorageStructure).length === 0) {
+        if (Object.keys(oldStorageStructure).length > 0) {
             const newStorageStructure = divideRulesArrayInSeparateObjects(oldStorageStructure)
             await chrome.storage.sync.remove('CSSRulesArrayOfObjectsWithNames')
             await chromeStorageSyncSet(newStorageStructure)
