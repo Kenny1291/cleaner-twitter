@@ -1,4 +1,4 @@
-import { fetchDefaultCSSRulesJSON, getCSSRulesFromStorage, getRuleName, chromeStorageSyncGet, chromeStorageSyncSet } from "./utils.js"
+import { fetchDefaultCSSRulesJSON, getCSSRulesFromStorage, getRuleName, chromeStorageSyncGet, chromeStorageSyncSet, divideRulesArrayInSeparateObjects } from "./utils.js"
 
 /**
  * NOTES:
@@ -48,19 +48,19 @@ import { fetchDefaultCSSRulesJSON, getCSSRulesFromStorage, getRuleName, chromeSt
         }
         const defaultRulesVersion = defaultCSSRulesJson.defaultRules.version
 
-        //Temp check -->
-        const currentCSSRulesArray = CSSRulesFromStorageMOCK ? CSSRulesFromStorageMOCK.CSSRulesArrayOfObjectsWithNames : await getCSSRulesFromStorage()
-        const remoteDefaultRules = defaultCSSRulesJson.defaultRules.defaultRules
-        for (const localCSSRule of currentCSSRulesArray) {
-            // @ts-ignore
-            if (!Object.hasOwn(localCSSRule, 'UUID')) {
-                const defaultRule = remoteDefaultRules.find(defaultRule => localCSSRule.rule === defaultRule.rule)
-                localCSSRule.UUID = defaultRule ? defaultRule.UUID : crypto.randomUUID()
-            }
-        }
-        if (defaultRulesVersion === currentRulesVersion) {
-            chrome.storage.sync.set({ CSSRulesArrayOfObjectsWithNames: currentCSSRulesArray })
-        }
+        //Temp check for update to v.0.4.4-alpha (29.10.2024)-->
+        // const currentCSSRulesArray = CSSRulesFromStorageMOCK ? CSSRulesFromStorageMOCK.CSSRulesArrayOfObjectsWithNames : await getCSSRulesFromStorage()
+        // const remoteDefaultRules = defaultCSSRulesJson.defaultRules.defaultRules
+        // for (const localCSSRule of currentCSSRulesArray) {
+        //     // @ts-ignore
+        //     if (!Object.hasOwn(localCSSRule, 'UUID')) {
+        //         const defaultRule = remoteDefaultRules.find(defaultRule => localCSSRule.rule === defaultRule.rule)
+        //         localCSSRule.UUID = defaultRule ? defaultRule.UUID : crypto.randomUUID()
+        //     }
+        // }
+        // if (defaultRulesVersion === currentRulesVersion) {
+        //     chrome.storage.sync.set({ CSSRulesArrayOfObjectsWithNames: currentCSSRulesArray })
+        // }
         // <--
 
         if (defaultRulesVersion > currentRulesVersion) {

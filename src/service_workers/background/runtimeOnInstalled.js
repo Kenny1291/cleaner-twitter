@@ -19,10 +19,10 @@ chrome.runtime.onInstalled.addListener(async details => {
     const foundStoredRules = Object.keys(rulesInStorage).length > 0
     if (!foundStoredRules) setDefaultRules()
 
-    //Temporary check to update client storage that does not have UUIDs -->
-    if (details.reason === chrome.runtime.OnInstalledReason.UPDATE) {
-        await updateDefaultCSSRules(true)
-    }
+    //Temporary check to update client storage that does not have UUIDs. (from version v.0.4.4-alpha; 29.10.2024) -->
+    // if (details.reason === chrome.runtime.OnInstalledReason.UPDATE) {
+    //     await updateDefaultCSSRules(true)
+    // }
     // <--
     injectContentScriptInOpenTwitterTabs(openTwitterTabs)
 })
