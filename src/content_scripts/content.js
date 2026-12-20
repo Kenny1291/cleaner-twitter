@@ -39,13 +39,14 @@
         style.id = 'cleanerTwitterStyles'
 
         //Note: Not using util getCSSRulesFromStorage() intentionally
-        chrome.storage.sync.get().then(result => {
-            /**@type {CSSRuleObject[]} */
-            const CSSRulesArr = result.CSSRulesArrayOfObjectsWithNames
-            CSSRulesArr.forEach(CSSRule => {
-                style.innerHTML += utils.getRuleWithUniqueClass(CSSRule)
-                document.body.classList.toggle(utils.getRuleUniqueName(CSSRule), CSSRule.active)
-            })
+        chrome.storage.sync.get(null).then(CSSRulesObjects => {
+            delete CSSRulesObjects.version
+            delete CSSRulesObjects.autoUpdate
+
+            for (const [UUID, ruleObj] of Object.entries(CSSRulesObjects)) {
+                style.innerHTML += utils.getRuleWithUniqueClass(ruleObj)
+                document.body.classList.toggle(utils.getRuleUniqueName(ruleObj), ruleObj.active)
+            }
         })
         document.head.appendChild(style)
     }
