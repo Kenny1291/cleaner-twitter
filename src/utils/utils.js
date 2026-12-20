@@ -110,7 +110,22 @@ export async function setDefaultRules() {
     //@ts-ignore
     const defaultRulesJSON = await fetchDefaultCSSRulesJSON()
     defaultRulesJSON.defaultRules.forEach(ruleObj => processCSSRuleDefaultObject(ruleObj))
-    chromeStorageSyncSet({ CSSRulesArrayOfObjectsWithNames: defaultRulesJSON.defaultRules, version: defaultRulesJSON.version })
+    const rulesObjects = divideRulesArrayInSeparateObjects(defaultCSSRulesJson.defaultRules);
+    rulesObjects.version = defaultRulesJSON.version;
+    chromeStorageSyncSet(rulesObjects)
+}
+
+/**
+ * @param {CSSRuleObject[]} defaultRules 
+ */
+function divideRulesArrayInSeparateObjects(defaultRules) {
+    const rulesObjects = {};
+    for (const ruleObj of defaultRules) {
+        const UUID = ruleObj.UUID;
+        delete ruleObj.UUID;
+        rulesObjects[UUID] = ruleObj;
+    }
+    return rulesObjects;
 }
 
 /**
