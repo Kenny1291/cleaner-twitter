@@ -67,7 +67,13 @@ export function getToggleName(ruleClass) {
 export function processCSSRule(rule, CSSRules) {
     const name = getRuleName(rule)
     const CSSRule = CSSRules.find(CSSRule => CSSRule.rule === rule) //TODO: Is this reliable? (Only if the parses is I guess and if the are not duplicate rules lol)
-    return { UUID: CSSRule ? CSSRule.UUID : crypto.randomUUID(), name, rule, active: CSSRule ? CSSRule.active : true, group: CSSRule ? CSSRule.group : "" }
+    return { 
+        UUID: CSSRule ? CSSRule.UUID : crypto.randomUUID(),
+        name,
+        rule,
+        active: CSSRule ? CSSRule.active : true,
+        group: CSSRule ? CSSRule.group : "" 
+    }
 }
 
 /**
