@@ -3,37 +3,37 @@ import CSSRules from "../popup.js"
 
 let cardElement
 
-CSSRules.forEach(CSSRule => {
+for (const [UUID, ruleObj] of Object.entries(CSSRules)) {
     const userSectionId = "userCustomRules"
-    if (CSSRule.group === "" && !document.getElementById(userSectionId)) {
+    if (ruleObj.group === "" && !document.getElementById(userSectionId)) {
         const otherArticle = document.getElementById("otherCard")
         otherArticle.insertAdjacentHTML('afterend', `<article id="${userSectionId}">My Rules</article>`)
     }
 
-    cardElement = document.getElementById(CSSRule.group)
+    cardElement = document.getElementById(ruleObj.group)
     if (!cardElement) cardElement = document.getElementById(userSectionId)
 
-    const toggleName = getToggleName(CSSRule.name)
+    const toggleName = getToggleName(ruleObj.name)
 
     cardElement.insertAdjacentHTML(
         'beforeend',
         `
             <div class="switch-container">
-            <label for=${CSSRule.UUID}>${toggleName}</label>
-            <input id=${CSSRule.UUID} type="checkbox" role="switch" />
+            <label for=${UUID}>${toggleName}</label>
+            <input id=${UUID} type="checkbox" role="switch" />
             </div>
         `
     )
 
     /**@type {HTMLInputElement} */
     //@ts-ignore
-    const ruleToggle = document.getElementById(CSSRule.UUID)
+    const ruleToggle = document.getElementById(UUID)
 
-    ruleToggle.checked = CSSRule.active
+    ruleToggle.checked = ruleObj.active
 
     ruleToggle.addEventListener('click', function() {
-        toggleStorageKey(CSSRule.UUID)
+        toggleStorageKey(UUID)
     })
-})
+}
 
 export {}
