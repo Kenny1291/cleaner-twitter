@@ -14,9 +14,9 @@
             if (message.name === 'rulesChanged') {
                 injectStylesAndSetClasses()
                 return
-            } else {
-                document.body.classList.toggle(message.name, message.active)
             }
+
+            document.body.classList.toggle(message.name, message.active)
         }
     })
 

@@ -21,7 +21,7 @@ document.getElementById('saveButton').addEventListener('click', async () => {
     const CSSRulesArrayOfObjectsWithNames = await createCSSRulesArrayOfObjectsWithRuleNames(CSSRulesArray, true)
     const UUIDsRulesToRemove = getRulesToRemove(CSSRules, CSSRulesArrayOfObjectsWithNames)
     const rulesObject = divideRulesArrayInSeparateObjects(CSSRulesArrayOfObjectsWithNames)
-    chrome.storage.sync.remove(UUIDsRulesToRemove) 
+    chrome.storage.sync.remove(UUIDsRulesToRemove)
     chromeStorageSyncSet(rulesObject).then(() => window.close())
 })
 //Save button <--
@@ -34,8 +34,8 @@ document.getElementById('confirmResetButton').addEventListener('click', () => se
 //Reset button <--
 
 /**
- * @param {CSSRuleObject[]} oldRules 
- * @param {CSSRuleObject[]} newRules 
+ * @param {CSSRuleObject[]} oldRules
+ * @param {CSSRuleObject[]} newRules
  * @returns {string[]}
  */
 function getRulesToRemove(oldRules, newRules) {

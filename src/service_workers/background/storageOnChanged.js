@@ -12,16 +12,16 @@ chrome.storage.onChanged.addListener((changes, areaName) => {
         if (ruleRemovedOrAdded || oldValue.rule !== newValue.rule) {
             sendMessageToTwitterTabs([{ name: 'rulesChanged', active: true }])
             return
-        } else {
-            toggledRules.push({ 
-                name: getRuleUniqueName(newValue, key), 
-                active: newValue.active 
-            })
         }
+
+        toggledRules.push({
+            name: getRuleUniqueName(newValue, key),
+            active: newValue.active
+        })
     }
 
     if (toggledRules.length > 0) {
-        sendMessageToTwitterTabs(toggledRules);
+        sendMessageToTwitterTabs(toggledRules)
     }
 })
 
