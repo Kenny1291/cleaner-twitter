@@ -19,6 +19,9 @@ import { fetchDefaultCSSRulesJSON, getCSSRulesFromStorage, getRuleName, chromeSt
  * @param {((obj: { CSSRulesArrayOfObjectsWithNames: CSSRuleObject[], version: number }) => void)} setStorageMOCK - Only for testing
  * @returns {Promise<string>} A message indicating if the update was performed
  */
+
+    const globalUUIDsRulesToRemove = []
+
     export async function updateDefaultCSSRules(
         manual = false,
         defaultCSSRulesJsonMOCK = undefined,
@@ -64,8 +67,6 @@ import { fetchDefaultCSSRulesJSON, getCSSRulesFromStorage, getRuleName, chromeSt
         // <--
 
         if (defaultRulesVersion > currentRulesVersion) {
-            const globalUUIDsRulesToRemove = []
-
             const currentCSSRulesArray = CSSRulesFromStorageMOCK ? CSSRulesFromStorageMOCK.CSSRulesArrayOfObjectsWithNames : await getCSSRulesFromStorage()
             const currentRulesHashed = await getCurrentRulesHashed(currentCSSRulesArray)
             const remoteOldRules = defaultCSSRulesJson.oldRules
