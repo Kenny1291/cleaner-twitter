@@ -61,3 +61,9 @@ details {
 .advancedSettingsBtn {
     padding: 0.3rem;
 }
+
+@media (prefers-color-scheme: light) {
+    article {
+        color: black;
+    }
+}
