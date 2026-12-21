@@ -1,5 +1,5 @@
 /**
- * @param {string} key
+ * @param {string|null} key
  * @returns {Promise<{[key: string]: any}>}
  */
 export async function chromeStorageSyncGet(key) {
@@ -24,11 +24,28 @@ export async function chromeStorageSyncClear() {
 /**
  * Asynchronously retrieves CSS rules from the Chrome storage.
  *
- * @returns {Promise<CSSRuleObject[]>}
+ * @returns {Promise<CSSRuleObject[] | Record<CSSRuleObject["UUID"], CSSRuleObjectWithoutUUID>>}
  */
-export async function getCSSRulesFromStorage() {
-    const CSSRulesArrayOfObjectsWithNamesItem = await chromeStorageSyncGet('CSSRulesArrayOfObjectsWithNames')
-    return CSSRulesArrayOfObjectsWithNamesItem.CSSRulesArrayOfObjectsWithNames
+export async function getCSSRulesFromStorage(newDataStructure = false) {
+    const chromeStorageSyncAll = await chromeStorageSyncGet(null)
+    delete chromeStorageSyncAll.version
+    delete chromeStorageSyncAll.autoUpdate
+    if (newDataStructure) {
+        return chromeStorageSyncAll
+    }
+    return transformNewStorageDataStructureInCSSRuleObjectArray(chromeStorageSyncAll)
+}
+
+/**
+ * @returns {CSSRuleObject[]}
+ */
+function transformNewStorageDataStructureInCSSRuleObjectArray(newStorageDataStructure) {
+    const CSSRuleObjectArr = []
+    for (const [key, value] of Object.entries(newStorageDataStructure)) {
+        value["UUID"] = key
+        CSSRuleObjectArr.push(value)
+    }
+    return CSSRuleObjectArr
 }
 
 /**
@@ -67,7 +84,13 @@ export function getToggleName(ruleClass) {
 export function processCSSRule(rule, CSSRules) {
     const name = getRuleName(rule)
     const CSSRule = CSSRules.find(CSSRule => CSSRule.rule === rule) //TODO: Is this reliable? (Only if the parses is I guess and if the are not duplicate rules lol)
-    return { UUID: CSSRule ? CSSRule.UUID : crypto.randomUUID(), name, rule, active: CSSRule ? CSSRule.active : true, group: CSSRule ? CSSRule.group : "" }
+    return {
+        UUID: CSSRule ? CSSRule.UUID : crypto.randomUUID(),
+        name,
+        rule,
+        active: CSSRule ? CSSRule.active : true,
+        group: CSSRule ? CSSRule.group : ""
+    }
 }
 
 /**
@@ -96,15 +119,31 @@ function processCSSRuleDefaultObject(ruleObject) {
     ruleObject.active = true
 }
 
-/**
- * Asynchronously creates a {@link CSSRuleObject} Array and then sets it in the Chrome storage.
- */
 export async function setDefaultRules() {
     /**@type {defaultRulesV3} */
     //@ts-ignore
     const defaultRulesJSON = await fetchDefaultCSSRulesJSON()
     defaultRulesJSON.defaultRules.forEach(ruleObj => processCSSRuleDefaultObject(ruleObj))
-    chromeStorageSyncSet({ CSSRulesArrayOfObjectsWithNames: defaultRulesJSON.defaultRules, version: defaultRulesJSON.version })
+    const rulesObjects = divideRulesArrayInSeparateObjects(defaultRulesJSON.defaultRules)
+    rulesObjects.version = defaultRulesJSON.version
+    const { autoUpdate } = await chromeStorageSyncGet('autoUpdate')
+    rulesObjects.autoUpdate = autoUpdate
+    await chrome.storage.sync.clear()
+    chromeStorageSyncSet(rulesObjects)
+}
+
+/**
+ * @param {CSSRuleObject[]} CSSRuleObjectsArray
+ * @returns {Record<CSSRuleObject["UUID"], CSSRuleObjectWithoutUUID>}
+ */
+export function divideRulesArrayInSeparateObjects(CSSRuleObjectsArray) {
+    const rulesObjects = {}
+    for (const ruleObj of CSSRuleObjectsArray) {
+        const UUID = ruleObj.UUID
+        delete ruleObj.UUID
+        rulesObjects[UUID] = ruleObj
+    }
+    return rulesObjects
 }
 
 /**
@@ -129,7 +168,7 @@ export async function fetchDefaultCSSRulesJSON(oldRulesVersion = undefined) {
         return await httpGet('https://raw.githubusercontent.com/Kenny1291/cleaner-twitter/main/data/v3/defaultCSSRulesV3.json')
     }).run()
     if (oldRulesVersion) {
-        try {
+        try { //NOTE: This trycatch is intentional, to suppress errors if we already are on the latest version. (Good idea? Not really lol...)
             const oldRulesPromise = new RetryHandler(async () => {
                 return await httpGet(`https://raw.githubusercontent.com/Kenny1291/cleaner-twitter/main/data/v3/oldRules/oldRules-${oldRulesVersion}.json`)
             }).run()
@@ -145,32 +184,31 @@ export async function fetchDefaultCSSRulesJSON(oldRulesVersion = undefined) {
  *
  * @param {string} CSSRuleUUID - The UUID of the CSS rule to toggle.
  */
-export function toggleStorageKey(CSSRuleUUID) {
-    chrome.storage.sync.get().then(result => {
-        const CSSRules = result.CSSRulesArrayOfObjectsWithNames
-        const CSSRule = CSSRules.find(rule => rule.UUID === CSSRuleUUID)
-        CSSRule.active = !CSSRule.active
-        chromeStorageSyncSet({ CSSRulesArrayOfObjectsWithNames: CSSRules })
-    })
+export async function toggleStorageKey(CSSRuleUUID) {
+    const ruleObject = (await chromeStorageSyncGet(CSSRuleUUID))[CSSRuleUUID]
+    ruleObject.active = !ruleObject.active
+    chromeStorageSyncSet({ [CSSRuleUUID]: ruleObject })
 }
 
 /**
  * @param {CSSRuleObject} CSSRule
+ * @param {string} UUID
  * @returns {string}
  */
-export function getRuleWithUniqueClass(CSSRule) {
+export function getRuleWithUniqueClass(CSSRule, UUID) {
     const ruleClass = getRuleName(CSSRule.rule)
-    return CSSRule.rule.replace(ruleClass, getRuleUniqueName(CSSRule))
+    return CSSRule.rule.replace(ruleClass, getRuleUniqueName(CSSRule, UUID))
 }
 
 /**
  *
  * @param {CSSRuleObject} CSSRule
+ * @param {string} UUID
  * @returns {string}
  */
-export function getRuleUniqueName(CSSRule) {
+export function getRuleUniqueName(CSSRule, UUID) {
     const ruleClass = getRuleName(CSSRule.rule)
-    return ruleClass + CSSRule.UUID
+    return ruleClass + UUID
 }
 
 /**

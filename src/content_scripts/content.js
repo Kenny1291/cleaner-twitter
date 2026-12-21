@@ -9,17 +9,14 @@
     /**
      * Listens for messages from tabs
      */
-    chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
-        /**@type {string} */
-        const messageName = Object.keys(message)[0]
+    chrome.runtime.onMessage.addListener((messages, sender, sendResponse) => {
+        for (const message of messages) {
+            if (message.name === 'rulesChanged') {
+                injectStylesAndSetClasses()
+                return
+            }
 
-        /**@type {boolean} */
-        const messageState = Object.values(message)[0]
-
-        if (messageName === 'rulesChanged') {
-            injectStylesAndSetClasses()
-        } else {
-            document.body.classList.toggle(messageName, messageState)
+            document.body.classList.toggle(message.name, message.active)
         }
     })
 
@@ -39,13 +36,14 @@
         style.id = 'cleanerTwitterStyles'
 
         //Note: Not using util getCSSRulesFromStorage() intentionally
-        chrome.storage.sync.get().then(result => {
-            /**@type {CSSRuleObject[]} */
-            const CSSRulesArr = result.CSSRulesArrayOfObjectsWithNames
-            CSSRulesArr.forEach(CSSRule => {
-                style.innerHTML += utils.getRuleWithUniqueClass(CSSRule)
-                document.body.classList.toggle(utils.getRuleUniqueName(CSSRule), CSSRule.active)
-            })
+        chrome.storage.sync.get(null).then(CSSRulesObjects => {
+            delete CSSRulesObjects.version
+            delete CSSRulesObjects.autoUpdate
+
+            for (const [UUID, ruleObj] of Object.entries(CSSRulesObjects)) {
+                style.innerHTML += utils.getRuleWithUniqueClass(ruleObj, UUID)
+                document.body.classList.toggle(utils.getRuleUniqueName(ruleObj, UUID), ruleObj.active)
+            }
         })
         document.head.appendChild(style)
     }

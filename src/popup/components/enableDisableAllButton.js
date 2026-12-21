@@ -8,7 +8,7 @@ const disableAllText = "Disable All"
 const enableAllText = "Enable All"
 
 function setEnableDisableAllButtonText() {
-    if (CSSRules.some(CSSRuleObject => CSSRuleObject.active)) {
+    if (Object.values(CSSRules).some(CSSRuleObject => CSSRuleObject.active)) {
         enableDisableAllButton.textContent = disableAllText
         enableDisableAllButton.className = "outline secondary"
     } else {
@@ -22,11 +22,11 @@ setEnableDisableAllButtonText()
 enableDisableAllButton.addEventListener('click', () => {
     const enabledOrDisabledState = enableDisableAllButton.textContent === enableAllText
 
-    for (const CSSRuleObject of CSSRules) {
+    for (const CSSRuleObject of Object.values(CSSRules)) {
         CSSRuleObject.active = enabledOrDisabledState
     }
 
-    chromeStorageSyncSet({ CSSRulesArrayOfObjectsWithNames: CSSRules })
+    chromeStorageSyncSet(CSSRules)
         .then(() => {
             setEnableDisableAllButtonText()
 

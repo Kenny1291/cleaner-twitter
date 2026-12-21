@@ -1,4 +1,4 @@
-import { fetchDefaultCSSRulesJSON, getCSSRulesFromStorage, getRuleName, chromeStorageSyncGet, chromeStorageSyncSet } from "./utils.js"
+import { fetchDefaultCSSRulesJSON, getCSSRulesFromStorage, getRuleName, chromeStorageSyncGet, chromeStorageSyncSet, divideRulesArrayInSeparateObjects } from "./utils.js"
 
 /**
  * NOTES:
@@ -19,6 +19,9 @@ import { fetchDefaultCSSRulesJSON, getCSSRulesFromStorage, getRuleName, chromeSt
  * @param {((obj: { CSSRulesArrayOfObjectsWithNames: CSSRuleObject[], version: number }) => void)} setStorageMOCK - Only for testing
  * @returns {Promise<string>} A message indicating if the update was performed
  */
+
+    const globalUUIDsRulesToRemove = []
+
     export async function updateDefaultCSSRules(
         manual = false,
         defaultCSSRulesJsonMOCK = undefined,
@@ -48,23 +51,24 @@ import { fetchDefaultCSSRulesJSON, getCSSRulesFromStorage, getRuleName, chromeSt
         }
         const defaultRulesVersion = defaultCSSRulesJson.defaultRules.version
 
-        //Temp check -->
-        const currentCSSRulesArray = CSSRulesFromStorageMOCK ? CSSRulesFromStorageMOCK.CSSRulesArrayOfObjectsWithNames : await getCSSRulesFromStorage()
-        const remoteDefaultRules = defaultCSSRulesJson.defaultRules.defaultRules
-        for (const localCSSRule of currentCSSRulesArray) {
-            // @ts-ignore
-            if (!Object.hasOwn(localCSSRule, 'UUID')) {
-                const defaultRule = remoteDefaultRules.find(defaultRule => localCSSRule.rule === defaultRule.rule)
-                localCSSRule.UUID = defaultRule ? defaultRule.UUID : crypto.randomUUID()
-            }
-        }
-        if (defaultRulesVersion === currentRulesVersion) {
-            chrome.storage.sync.set({ CSSRulesArrayOfObjectsWithNames: currentCSSRulesArray })
-        }
+        //Temp check for update to v.0.4.4-alpha (29.10.2024)-->
+        // const currentCSSRulesArray = CSSRulesFromStorageMOCK ? CSSRulesFromStorageMOCK.CSSRulesArrayOfObjectsWithNames : await getCSSRulesFromStorage()
+        // const remoteDefaultRules = defaultCSSRulesJson.defaultRules.defaultRules
+        // for (const localCSSRule of currentCSSRulesArray) {
+        //     // @ts-ignore
+        //     if (!Object.hasOwn(localCSSRule, 'UUID')) {
+        //         const defaultRule = remoteDefaultRules.find(defaultRule => localCSSRule.rule === defaultRule.rule)
+        //         localCSSRule.UUID = defaultRule ? defaultRule.UUID : crypto.randomUUID()
+        //     }
+        // }
+        // if (defaultRulesVersion === currentRulesVersion) {
+        //     chrome.storage.sync.set({ CSSRulesArrayOfObjectsWithNames: currentCSSRulesArray })
+        // }
         // <--
 
         if (defaultRulesVersion > currentRulesVersion) {
-            //const currentCSSRulesArray = CSSRulesFromStorageMOCK ? CSSRulesFromStorageMOCK.CSSRulesArrayOfObjectsWithNames : await getCSSRulesFromStorage()
+            const currentCSSRulesArray = CSSRulesFromStorageMOCK ? CSSRulesFromStorageMOCK.CSSRulesArrayOfObjectsWithNames : await getCSSRulesFromStorage()
+            const remoteDefaultRules = defaultCSSRulesJson.defaultRules.defaultRules
             const currentRulesHashed = await getCurrentRulesHashed(currentCSSRulesArray)
             const remoteOldRules = defaultCSSRulesJson.oldRules
             const remoteNewRules = remoteDefaultRules
@@ -72,12 +76,15 @@ import { fetchDefaultCSSRulesJSON, getCSSRulesFromStorage, getRuleName, chromeSt
             const UUIDSOfRulesToAdd = getRulesToAdd(remoteNewRules, remoteOldRules)
             const indexesOfRulesToRemove = getRulesToRemove(remoteOldRules, remoteNewRules)
             const CSSRulesArrayOfObjectsWithNames = composeNewCSSRulesArray(currentCSSRulesArray, oldRulesIndexAndNewRulesUUID, UUIDSOfRulesToAdd, indexesOfRulesToRemove, remoteNewRules)
+            const transformedStorageEntries = divideRulesArrayInSeparateObjects(CSSRulesArrayOfObjectsWithNames)
+            transformedStorageEntries.version = defaultRulesVersion
 
-            const objToSet = { CSSRulesArrayOfObjectsWithNames, version: defaultRulesVersion }
+            const objToSet = transformedStorageEntries
             if (setStorageMOCK) {
                 setStorageMOCK(objToSet)
             } else {
                 chromeStorageSyncSet(objToSet)
+                chrome.storage.sync.remove(globalUUIDsRulesToRemove)
             }
 
         return `Default rules updated from version ${currentRulesVersion} to version ${defaultRulesVersion}`
@@ -219,6 +226,7 @@ export function addRules(UUIDSOfRulesToAdd, currentCSSRule, newDefaultRules) {
  */
 export function removeRules(indexesOfRulesToRemove, currentCSSRule) {
     for (const indexOfRuleToRemove of indexesOfRulesToRemove) {
+        globalUUIDsRulesToRemove.push(currentCSSRule[indexOfRuleToRemove].UUID)
         currentCSSRule.splice(indexOfRuleToRemove, 1)
     }
 }
