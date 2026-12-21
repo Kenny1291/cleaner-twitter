@@ -44,8 +44,8 @@
             delete CSSRulesObjects.autoUpdate
 
             for (const [UUID, ruleObj] of Object.entries(CSSRulesObjects)) {
-                style.innerHTML += utils.getRuleWithUniqueClass(ruleObj)
-                document.body.classList.toggle(utils.getRuleUniqueName(ruleObj), ruleObj.active)
+                style.innerHTML += utils.getRuleWithUniqueClass(ruleObj, UUID)
+                document.body.classList.toggle(utils.getRuleUniqueName(ruleObj, UUID), ruleObj.active)
             }
         })
         document.head.appendChild(style)

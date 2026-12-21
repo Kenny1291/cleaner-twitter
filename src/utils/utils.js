@@ -192,21 +192,23 @@ export async function toggleStorageKey(CSSRuleUUID) {
 
 /**
  * @param {CSSRuleObject} CSSRule
+ * @param {string} UUID 
  * @returns {string}
  */
-export function getRuleWithUniqueClass(CSSRule) {
+export function getRuleWithUniqueClass(CSSRule, UUID) {
     const ruleClass = getRuleName(CSSRule.rule)
-    return CSSRule.rule.replace(ruleClass, getRuleUniqueName(CSSRule))
+    return CSSRule.rule.replace(ruleClass, getRuleUniqueName(CSSRule, UUID))
 }
 
 /**
  *
  * @param {CSSRuleObject} CSSRule
+ * @param {string} UUID
  * @returns {string}
  */
-export function getRuleUniqueName(CSSRule) {
+export function getRuleUniqueName(CSSRule, UUID) {
     const ruleClass = getRuleName(CSSRule.rule)
-    return ruleClass + CSSRule.UUID
+    return ruleClass + UUID
 }
 
 /**
