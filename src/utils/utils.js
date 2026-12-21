@@ -119,9 +119,6 @@ function processCSSRuleDefaultObject(ruleObject) {
     ruleObject.active = true
 }
 
-/**
- * Asynchronously creates a {@link CSSRuleObject} Array and then sets it in the Chrome storage.
- */
 export async function setDefaultRules() {
     /**@type {defaultRulesV3} */
     //@ts-ignore
@@ -129,6 +126,9 @@ export async function setDefaultRules() {
     defaultRulesJSON.defaultRules.forEach(ruleObj => processCSSRuleDefaultObject(ruleObj))
     const rulesObjects = divideRulesArrayInSeparateObjects(defaultRulesJSON.defaultRules)
     rulesObjects.version = defaultRulesJSON.version
+    const { autoUpdate } = await chromeStorageSyncGet('autoUpdate')
+    rulesObjects.autoUpdate = autoUpdate
+    await chrome.storage.sync.clear()
     chromeStorageSyncSet(rulesObjects)
 }
 
