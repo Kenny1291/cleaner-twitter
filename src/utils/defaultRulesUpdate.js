@@ -68,6 +68,7 @@ import { fetchDefaultCSSRulesJSON, getCSSRulesFromStorage, getRuleName, chromeSt
 
         if (defaultRulesVersion > currentRulesVersion) {
             const currentCSSRulesArray = CSSRulesFromStorageMOCK ? CSSRulesFromStorageMOCK.CSSRulesArrayOfObjectsWithNames : await getCSSRulesFromStorage()
+            const remoteDefaultRules = defaultCSSRulesJson.defaultRules.defaultRules
             const currentRulesHashed = await getCurrentRulesHashed(currentCSSRulesArray)
             const remoteOldRules = defaultCSSRulesJson.oldRules
             const remoteNewRules = remoteDefaultRules
