@@ -9,17 +9,14 @@
     /**
      * Listens for messages from tabs
      */
-    chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
-        /**@type {string} */
-        const messageName = Object.keys(message)[0]
-
-        /**@type {boolean} */
-        const messageState = Object.values(message)[0]
-
-        if (messageName === 'rulesChanged') {
-            injectStylesAndSetClasses()
-        } else {
-            document.body.classList.toggle(messageName, messageState)
+    chrome.runtime.onMessage.addListener((messages, sender, sendResponse) => {
+        for (const message of messages) {
+            if (message.name === 'rulesChanged') {
+                injectStylesAndSetClasses()
+                return
+            } else {
+                document.body.classList.toggle(message.name, message.active)
+            }
         }
     })
 
