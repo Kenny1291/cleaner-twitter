@@ -6,12 +6,14 @@ html {
 h2 {
     text-align: center;
     margin-bottom: 1rem !important;
+    color: white !important;
 }
 
 p {
     text-align: center;
     font-size: 14px !important;
     line-height: 0;
+    color: white !important;
 }
 
 #buttonContainer {
@@ -28,6 +30,8 @@ button {
     position: relative;
     width: 100vw;
     height: 55vh;
+    background-color: #1E1E2E;
+    color: white;
 }
 
 #warningMsg {
@@ -57,4 +61,12 @@ button {
     padding: 0.2rem;
     margin: auto;
     border: 0em;
+}
+
+li {
+    color: white !important;
+}
+
+summary {
+    color: white !important;
 }

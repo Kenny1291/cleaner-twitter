@@ -5,18 +5,13 @@ import { fromCSSStringToArrayOfFormattedRules, fromArrayOfFormattedRulesToCSSFil
 
 const CSSRules = await getCSSRulesFromStorage()
 
-//Setup Ace code editor -->
-// @ts-ignore
-const editor = ace.edit("editor")
-editor.setTheme("ace/theme/twilight")
-editor.session.setMode("ace/mode/css")
 const formattedCSS = fromArrayOfFormattedRulesToCSSFileString(CSSRules)
-editor.session.insert({ row: 0, column: 0 }, formattedCSS)
-//Setup Ace code editor <--
+const textarea = document.getElementById('editor')
+textarea.value = formattedCSS
 
 //Save button -->
 document.getElementById('saveButton').addEventListener('click', async () => {
-    const css = editor.getValue()
+    const css = textarea.value
     const CSSRulesArray = fromCSSStringToArrayOfFormattedRules(css)
     const CSSRulesArrayOfObjectsWithNames = await createCSSRulesArrayOfObjectsWithRuleNames(CSSRulesArray, true)
     const UUIDsRulesToRemove = getRulesToRemove(CSSRules, CSSRulesArrayOfObjectsWithNames)
