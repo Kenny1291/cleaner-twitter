@@ -5,13 +5,8 @@ A Chromium extension to hide annoying elements from the Twitter UI. Customizable
 ![](https://github.com/Kenny1291/cleaner-twitter/blob/main/store-images/screenshots/cleaner-twitter-presentation.png)
 
 ## Features
-- Hide annoying UI elements from Twitter/X
-- Always up to date
-  - When Twitter/X changes their UI we can ship updates instantly!
-     > The rules update system is designed to preserve any modification you make.
-     When you modify or delete a default rule it will not be updated or re-added when a new version of default rules is released.
--  Want to hide other elements?
-   - You can create custom toggle options with our embedded CSS editor!
+- Hide annoying UI elements from Twitter / X
+- Create custom rules
   
 ## Installation
 - Download from [Chrome Web Store](https://chrome.google.com/webstore/detail/cleaner-twitter/iplodopmopkmkpblangcjomcdfiidneo)
@@ -31,5 +26,5 @@ Cleaner Twitter is released under the [AGPL-3.0 license](https://opensource.org/
 
 This project includes the following third‑party component:
 
-- Pico - [License](https://github.com/Kenny1291/cleaner-twitter/blob/main/src/vendor/pico/LICENSE.md)
+- Pico - [MIT License](https://github.com/Kenny1291/cleaner-twitter/blob/main/src/vendor/pico/LICENSE.md)
 
